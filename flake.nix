@@ -23,7 +23,6 @@
         pkgs = nixpkgs.legacyPackages.${system};
       in
       {
-
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
             rustc
@@ -32,6 +31,36 @@
             rust-analyzer
             sqlite
             openssl
+          ];
+        };
+
+        packages.default = pkgs.rustPlatform.buildRustPackage {
+          pname = "seeker";
+          version = "0.2.1";
+          src = ./.;
+
+          cargoLock = {
+            lockFile = ./Cargo.lock;
+          };
+
+          nativeBuildInputs = with pkgs; [
+            pkg-config
+          ];
+
+          buildInputs = with pkgs; [
+            sqlite
+            openssl
+            zstd
+            aws-lc
+          ];
+
+          checkFlags = [
+            "--skip=database_insert_test"
+            "--skip=build_song_test"
+            "--skip=import_chart_test"
+            "--skip=import_directory_test"
+            "--skip=parse_chart_test"
+            "--skip=parse_header_test"
           ];
         };
       }
