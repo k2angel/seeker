@@ -138,6 +138,14 @@ pub fn import_directory(
     let song = if !charts.is_empty() {
         let mut song = build_song(&charts);
 
+        let is_diff = song.wavs.iter().all(|wav| {
+            let wav_path = root.join(wav);
+            !wav_path.exists()
+                || !["ogg", "mp3", "flac"]
+                    .iter()
+                    .any(|ext| wav_path.with_extension(ext).exists())
+        });
+
         if song.title.is_empty() {
             dbg!(charts.iter().map(|c| c.title.as_str()).collect::<Vec<_>>());
             dbg!(&song.title);
@@ -145,6 +153,10 @@ pub fn import_directory(
         }
 
         let result = db.find_song(&song)?;
+
+        if is_diff && result.is_none() {
+            bail!("Song not exists: {}", root.display());
+        }
 
         if !option.dry_run {
             let tx = db.transaction()?;
