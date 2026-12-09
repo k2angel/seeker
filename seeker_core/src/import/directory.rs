@@ -140,8 +140,9 @@ pub fn import_directory(
 
         let is_diff = song.wavs.iter().all(|wav| {
             let wav_path = root.join(wav);
+
             !wav_path.exists()
-                || !["ogg", "mp3", "flac"]
+                && !["ogg", "mp3", "flac"]
                     .iter()
                     .any(|ext| wav_path.with_extension(ext).exists())
         });
