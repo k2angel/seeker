@@ -156,7 +156,7 @@ pub fn import_directory(
         let result = db.find_song(&song)?;
 
         if is_diff && result.is_none() {
-            bail!("Song not exists: {}", root.display());
+            bail!("Song does not exist: {} - {}", song.artist, song.title);
         }
 
         if !option.dry_run {
