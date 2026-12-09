@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use directories::ProjectDirs;
 use std::{fs, path::PathBuf};
 
@@ -13,6 +13,11 @@ fn config_path() -> Result<PathBuf> {
 
 pub fn load() -> Result<Config> {
     let path = config_path()?;
+
+    if !path.exists() {
+        bail!("Configuration file does not exist")
+    }
+
     let r = fs::read(&path)?;
 
     Ok(toml::from_slice(&r)?)
