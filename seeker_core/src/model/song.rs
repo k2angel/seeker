@@ -26,18 +26,26 @@ pub trait HasMetadata {
     fn artist(&self) -> &str;
 
     fn directory_name(&self) -> String {
+        // Most filesystems limit a single path component to 255 bytes.
+        const MAX_BYTES: usize = 255;
+
         let name = format!("[{}] {}", self.artist(), self.title());
 
-        name.chars()
+        let name: String = name
+            .chars()
             .map(|c| match c {
                 '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*' => '_',
                 c if c.is_control() => '_',
                 _ => c,
             })
-            .collect::<String>()
-            .trim()
-            .trim_end_matches('.')
-            .to_string()
+            .collect();
+
+        let mut end = name.len().min(MAX_BYTES);
+        while !name.is_char_boundary(end) {
+            end -= 1;
+        }
+
+        name[..end].trim().trim_end_matches('.').to_string()
     }
 
     fn get_path(&self, library: &Path) -> PathBuf {
